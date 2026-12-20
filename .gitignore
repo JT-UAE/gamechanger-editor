@@ -1,0 +1,10 @@
+.DS_Store
+
+# Swift build output
+.build/
+.swiftpm/
+gamechanger-mac/dist/
+
+# Ernie Ball's preset library: kept on your own Mac, not published (see README)
+gamechanger-mac/library/
+gamechanger-editor/js/library-data.js

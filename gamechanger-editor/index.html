@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Changer Preset Editor</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <h1>Game Changer Preset Editor</h1>
+    <span class="sub">Works offline · unofficial</span>
+  </div>
+  <div class="device" id="deviceInfo">No instrument connected</div>
+  <div class="actions">
+    <button id="btnConnect" class="primary">Connect instrument</button>
+    <button id="btnRead" disabled>Read from instrument</button>
+    <button id="btnWrite" class="danger" disabled>Write changes…</button>
+  </div>
+</header>
+
+<div class="banner" id="banner" hidden></div>
+
+<div class="toolbar">
+  <label>Instrument type
+    <select id="selType"></select>
+  </label>
+  <button id="btnOpen">Open backup…</button>
+  <button id="btnSave">Save backup</button>
+  <button id="btnRevert" disabled>Undo all changes</button>
+  <input type="file" id="fileInput" accept=".json,application/json" hidden>
+  <span class="source" id="sourceLabel"></span>
+</div>
+
+<main>
+  <nav class="slots" id="slotList" aria-label="Presets"></nav>
+
+  <section class="editor">
+    <div class="tabs" role="tablist">
+      <button role="tab" class="tab active" data-tab="preset">Preset</button>
+      <button role="tab" class="tab" data-tab="library">Preset library</button>
+      <button role="tab" class="tab" data-tab="settings">Instrument settings</button>
+    </div>
+
+    <div id="tabPreset" class="tabpane">
+      <div class="presetHead">
+        <div>
+          <div class="slotTitle" id="slotTitle">A1</div>
+          <input id="presetName" class="nameInput" placeholder="Name this preset (saved in backups only)">
+        </div>
+        <div class="presetActions">
+          <button id="btnAudition" disabled title="Sends this wiring to the instrument so you can play it. Does not save it.">Hear it now</button>
+          <button id="btnClear">Clear</button>
+          <button id="btnRevertOne" disabled>Undo changes</button>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="card gridCard">
+          <div class="gridHead">
+            <h2>Wiring</h2>
+            <span class="notation" id="notation" title="Official short name: s = series, p = parallel"></span>
+          </div>
+          <svg id="wiringGrid" class="wiringGrid" role="group" aria-label="Wiring grid"></svg>
+          <p class="hint gridHint">Drag between two dots in a coil's row to connect it (or click one dot, then another). Click a row label to switch a coil on or off; ⇄ flips its phase. Left column is Ground, right column is Output.</p>
+          <ul class="problems" id="problems"></ul>
+        </div>
+
+        <div class="card puCard">
+          <h2>Pickups</h2>
+          <svg id="guitarPic" class="guitarPic" role="group" aria-label="Pickups"></svg>
+          <div class="summaryLine" id="summaryLine"></div>
+          <div class="extras" id="extras"></div>
+          <div class="codeLine">Preset code <code id="presetCode"></code> · ID <code id="presetId"></code></div>
+        </div>
+      </div>
+
+      <details class="card listEdit">
+        <summary>Edit as a list instead</summary>
+        <p class="hint">The same connections as the grid, as menus: useful with the keyboard.</p>
+        <div id="coilRows"></div>
+      </details>
+    </div>
+
+    <div id="tabLibrary" class="tabpane" hidden>
+      <div id="libWrap">
+        <div class="card">
+          <div class="libTop">
+            <div>
+              <h2>Banks</h2>
+              <p class="hint">Factory, artist and style banks from Ernie Ball's official library, saved with this editor so they work offline. Loading a bank changes only this editor until you click <b>Write changes</b>.</p>
+            </div>
+            <div class="libTopActions">
+              <button id="btnFactory">Restore factory presets</button>
+              <label><input type="checkbox" id="libShowAll"> Show banks for other models</label>
+            </div>
+          </div>
+          <div id="libBanks"></div>
+        </div>
+        <div class="card">
+          <h2>Every wiring that works on this model (<span id="libAllCount"></span>)</h2>
+          <p class="hint">Click one to put it in slot <b id="libSlotName">A1</b>. Pick the slot in the list on the left first.</p>
+          <div class="libGrid" id="libAll"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tabSettings" class="tabpane" hidden>
+      <div class="card">
+        <h2>Instrument</h2>
+        <table class="kv" id="instTable"></table>
+      </div>
+      <div class="card">
+        <h2>Behaviour settings</h2>
+        <p class="hint">Shown for reference. This version only changes presets; it never writes these settings.</p>
+        <table class="kv" id="behaviorTable"></table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<details class="log">
+  <summary>Connection log</summary>
+  <div class="logActions"><button id="btnCopyLog">Copy log</button> <button id="btnClearLog">Clear</button></div>
+  <pre id="log"></pre>
+</details>
+
+<dialog id="writeDialog">
+  <form method="dialog">
+    <h2>Write to the instrument?</h2>
+    <p id="writeSummary"></p>
+    <ul id="writeList"></ul>
+    <p class="hint">Before writing, a backup of what is on the instrument now will be downloaded. After writing, the presets are read back to check they match.</p>
+    <p class="warn">This editor has not been tested on a real Game Changer yet. Write one preset first and check it before writing more.</p>
+    <div class="dialogButtons">
+      <button value="cancel">Cancel</button>
+      <button value="ok" class="danger" id="btnConfirmWrite">Back up and write</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="js/protocol.js"></script>
+<script src="js/library-data.js"></script>
+<script src="js/grid.js"></script>
+<script src="js/transport.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
